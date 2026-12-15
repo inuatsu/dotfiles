@@ -131,6 +131,15 @@ Rendering is skipped when no 1Password account is available (e.g. on CI).
 2. Create the items referenced by the templates (e.g. `op://Employee/aws-sso-config/start_url`).
 3. Run `bash scripts/03_render_templates.sh` (also run by `install.sh`). Re-run it after editing a template.
 
+### GitHub authentication with ghtkn (macOS)
+
+`gh` and Git use short-lived GitHub App user access tokens from [ghtkn](https://github.com/suzuki-shunsuke/ghtkn)
+instead of tokens stored by `gh` or the keychain.
+
+- `scripts/04_setup_ghtkn.sh` starts the ghtkn agent at login (launchd) and makes `!ghtkn git-credential` the only Git credential helper for GitHub.
+- `.config/ghtkn-wrapper/bin/gh` runs `gh` through `ghtkn exec`. It comes first in `PATH` via `.zshrc` and mise's `env._.path`.
+- After each login, run `ghtkn agent unlock`. When a token expires (8 hours), run `ghtkn auth` (and `ghtkn auth <app>` for other apps).
+
 ## Toolboxes
 
 - [starship](https://starship.rs/) : Shell prompt

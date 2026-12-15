@@ -74,6 +74,8 @@ daily_dev_tools_update
 # aube global bin。mise の shims より前に出ないよう、shims の直後に置く
 typeset -U path PATH
 path=("$HOME/.local/share/mise/shims" "$HOME/.local/share/aube/bin" $path)
+# gh は ghtkn の短命トークンで動かすラッパーを通す。mise の shims より前に置く (mise の中では env._.path が同じ役)
+path=("$HOME/.config/ghtkn-wrapper/bin" $path)
 
 alias claude='command claude --settings ~/.claude/profiles/lean.json'
 alias claude-aws='command claude --settings ~/.claude/profiles/aws.json'
