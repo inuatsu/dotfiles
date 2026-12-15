@@ -121,6 +121,16 @@ After setup finished, execute `zsh -l` and you can try it out.
 > limactl delete jammy-amd64
 > ```
 
+### Files rendered from 1Password (macOS)
+
+Files under `templates/` contain [secret references](https://developer.1password.com/docs/cli/secret-reference-syntax/) (`op://...`)
+instead of private values, and `scripts/03_render_templates.sh` renders them with `op inject`.
+Rendering is skipped when no 1Password account is available (e.g. on CI).
+
+1. In the 1Password app, turn on **Settings > Developer > Integrate with 1Password CLI**.
+2. Create the items referenced by the templates (e.g. `op://Employee/aws-sso-config/start_url`).
+3. Run `bash scripts/03_render_templates.sh` (also run by `install.sh`). Re-run it after editing a template.
+
 ## Toolboxes
 
 - [starship](https://starship.rs/) : Shell prompt
