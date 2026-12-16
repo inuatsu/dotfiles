@@ -74,8 +74,9 @@ daily_dev_tools_update
 # aube global bin。mise の shims より前に出ないよう、shims の直後に置く
 typeset -U path PATH
 path=("$HOME/.local/share/mise/shims" "$HOME/.local/share/aube/bin" $path)
-# gh は ghtkn の短命トークン、gcloud は 1Password の鍵で動かすラッパーを通す。mise の shims より前に置く (mise の中では env._.path が同じ役)
-path=("$HOME/.config/ghtkn-wrapper/bin" "$HOME/.config/gcloud-wrapper/bin" $path)
+# gh は ghtkn の短命トークン、gcloud は 1Password の鍵で動かすラッパーを通す。aws-sso は Touch ID の前に通知を出すラッパーを通す。
+# mise の shims より前に置く (mise の中では env._.path が同じ役)
+path=("$HOME/.config/ghtkn-wrapper/bin" "$HOME/.config/gcloud-wrapper/bin" "$HOME/.config/aws-sso-wrapper/bin" $path)
 # docker-credential-ecr-login は既定で ECR のトークンを ~/.ecr に平文で残す
 export AWS_ECR_DISABLE_CACHE=true
 

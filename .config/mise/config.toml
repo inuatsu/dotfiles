@@ -35,8 +35,12 @@ description = "Check issues with configuration of all the dev tools"
 depends = ["doctor:*"]
 
 [env]
-# mise puts _.path ahead of tool paths, so the wrappers of gh and gcloud win over the tools installed below.
-_.path = ["{{env.HOME}}/.config/ghtkn-wrapper/bin", "{{env.HOME}}/.config/gcloud-wrapper/bin"]
+# mise puts _.path ahead of tool paths, so the wrappers of gh, gcloud and aws-sso win over the tools installed below.
+_.path = [
+  "{{env.HOME}}/.config/ghtkn-wrapper/bin",
+  "{{env.HOME}}/.config/gcloud-wrapper/bin",
+  "{{env.HOME}}/.config/aws-sso-wrapper/bin",
+]
 # docker-credential-ecr-login otherwise keeps ECR tokens in plain text under ~/.ecr.
 AWS_ECR_DISABLE_CACHE = "true"
 

@@ -1,0 +1,47 @@
+#!/bin/sh
+# Runs aws-sso after a macOS notification that says which command is about to ask for Touch ID. The 1Password app
+# names only the terminal when it asks, like it does for ghtkn-op and gcloud-op, which post the same notification.
+set -eu
+
+self_dir=$(cd "$(dirname "$0")" && pwd)
+PATH=$(printf '%s' "${PATH}" | tr ':' '\n' | grep -vxF "${self_dir}" | paste -sd: -)
+export PATH
+
+# These don't read the secure store.
+case "${1:-}" in
+  "" | -h | --help | help | version | completions) exec aws-sso "$@" ;;
+esac
+
+# Prints the calling processes, nearest first, skipping shells run by scripts (e.g. "zsh ← claude ← zsh").
+# A function so that `set --` doesn't touch the arguments for aws-sso.
+ancestors() {
+  chain=""
+  pid=${PPID}
+  n=0
+  while [ "${pid}" -gt 1 ] && [ "${n}" -lt 5 ]; do
+    info=$(ps -o ppid=,comm= -p "${pid}") || break
+    # shellcheck disable=SC2086 # Split "<ppid> <command>" into words.
+    set -- ${info}
+    ppid=$1
+    shift
+    name=$(basename -- "$*")
+    name=${name#-}
+    case "${name}" in
+      sh | bash) ;;
+      *)
+        chain="${chain:+${chain} ← }${name}"
+        n=$((n + 1))
+        ;;
+    esac
+    pid=${ppid}
+  done
+  printf '%s' "${chain}"
+}
+
+operation=$(printf 'aws-sso %s' "$*" | cut -c1-80)
+message=$(printf '%s\nin %s from %s' "${operation}" "$(basename -- "$(pwd)")" "$(ancestors)")
+osascript -e 'on run argv' \
+  -e 'display notification (item 1 of argv) with title (item 2 of argv) subtitle (item 3 of argv)' \
+  -e 'end run' "${message}" "Touch ID for aws-sso" "aws-sso" > /dev/null 2>&1 || true
+
+exec aws-sso "$@"

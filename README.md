@@ -143,6 +143,7 @@ locks it again. The 1Password app asks for Touch ID each time, as it does for aw
 The 1Password app names only the terminal when it asks for Touch ID, so `ghtkn-op` and `gcloud-op` first post a macOS
 notification with the operation, the folder, and the calling processes (Notification Center keeps it). A Touch ID prompt
 without that notification came from something else. Set Script Editor's notifications to Persistent to keep them on screen.
+`.config/aws-sso-wrapper/bin/aws-sso` posts the same notification before running aws-sso, which reads 1Password itself.
 
 - `scripts/04_setup_ghtkn.sh` starts the ghtkn agent at login (launchd), builds `ghtkn-op` into `~/.local/share/ghtkn-op`,
   and makes `.config/ghtkn-wrapper/git-credential.sh` the only Git credential helper for GitHub.
