@@ -5,6 +5,8 @@ set -eu
 self_dir=$(cd "$(dirname "$0")" && pwd)
 PATH=$(printf '%s' "${PATH}" | tr ':' '\n' | grep -vxF "${self_dir}" | paste -sd: -)
 export PATH
+# gcloud otherwise writes debug logs with the token responses, refresh tokens included, under ~/.config/gcloud/logs.
+export CLOUDSDK_CORE_DISABLE_FILE_LOGGING=true
 
 if [ -n "${CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE:-}" ] || [ -n "${CLOUDSDK_AUTH_ACCESS_TOKEN_FILE:-}" ] \
   || [ -n "${CLOUDSDK_AUTH_ACCESS_TOKEN:-}" ] || ! command -v op > /dev/null 2>&1; then
