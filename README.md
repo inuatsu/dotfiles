@@ -138,7 +138,10 @@ instead of tokens stored by `gh` or the keychain.
 
 - `scripts/04_setup_ghtkn.sh` starts the ghtkn agent at login (launchd) and makes `!ghtkn git-credential` the only Git credential helper for GitHub.
 - `.config/ghtkn-wrapper/bin/gh` runs `gh` through `ghtkn exec`. It comes first in `PATH` via `.zshrc` and mise's `env._.path`.
-- After each login, run `ghtkn agent unlock`. When a token expires (8 hours), run `ghtkn auth` (and `ghtkn auth <app>` for other apps).
+- The agent locks itself when the screen is locked or the Mac wakes from sleep (`.config/ghtkn-wrapper/lock-when-away.sh`,
+  LaunchAgent `local.ghtkn-lock-when-away`, every 30 seconds), so other processes can't get tokens while you're away.
+- After each login and whenever the agent has been locked, run `ghtkn agent unlock`. When a token expires (8 hours),
+  run `ghtkn auth` (and `ghtkn auth <app>` for other apps).
 
 ### Google Cloud authentication from 1Password (macOS)
 

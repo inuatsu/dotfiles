@@ -46,6 +46,34 @@ if ! launchctl print "gui/$(id -u)/${label}" &> /dev/null; then
 fi
 echo "ghtkn agent is registered with launchd."
 
+# Lock the agent when the screen is locked or the Mac wakes from sleep. Run `ghtkn agent unlock` when you're back.
+lock_label="local.ghtkn-lock-when-away"
+lock_plist="${HOME}/Library/LaunchAgents/${lock_label}.plist"
+cat > "${lock_plist}" << EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>${lock_label}</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>${HOME}/.config/ghtkn-wrapper/lock-when-away.sh</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>30</integer>
+  <key>StandardOutPath</key>
+  <string>${HOME}/Library/Logs/ghtkn-lock-when-away.log</string>
+  <key>StandardErrorPath</key>
+  <string>${HOME}/Library/Logs/ghtkn-lock-when-away.log</string>
+</dict>
+</plist>
+EOF
+launchctl bootout "gui/$(id -u)/${lock_label}" 2> /dev/null || true
+launchctl bootstrap "gui/$(id -u)" "${lock_plist}"
+echo "ghtkn agent locks itself while you're away."
+
 # Use only ghtkn for GitHub over HTTPS. Homebrew's gitconfig enables osxkeychain, which would store tokens in the keychain.
 # An empty helper resets the helpers collected so far, so the empty global helper must come before the github.com ones.
 git config --global --unset-all credential.helper || true
