@@ -165,6 +165,20 @@ with the AWS credentials of the calling process, instead of tokens stored in the
 - `AWS_ECR_DISABLE_CACHE=true` (`.zshrc` and mise's `[env]`) keeps the helper from caching tokens under `~/.ecr`.
 - Run Docker through aws-sso for the registry's account, e.g. `aws-sso exec --profile <profile> -- docker pull <image>`.
 
+### Daily scan for credentials left on this machine (macOS)
+
+[betterleaks](https://github.com/betterleaks/betterleaks) scans the places where tools and shells tend to leave
+credentials behind: shell startup files and histories, `~/.viminfo`, `~/.config`, `~/.aws`, `~/.docker`, `~/.local/state`,
+Claude Code settings, LaunchAgents and so on. Claude Code transcripts are left out because they are mostly false positives.
+
+- `.config/betterleaks/scan.sh` writes only rule IDs, file locations and a SHA-256 prefix of each value to
+  `~/.local/state/betterleaks/last-scan.txt` (never the values) and shows a notification when it finds something. Run it by hand with `mise run secrets:scan`.
+- `scripts/06_setup_secret_scan.sh` runs it every day at 12:30 (LaunchAgent `local.betterleaks-scan`, log in
+  `~/Library/Logs/betterleaks-scan.log`).
+- Known false positives go in `.config/betterleaks/ignore.tsv` as `<rule id><TAB><path regex>[<TAB><sha256 prefix of the value>]`.
+  Keep each entry to one rule and one file. The sha256 prefix is the one in `last-scan.txt`; with it, only that value is ignored even if it moves.
+  Entries that should not be published go in `~/.local/state/betterleaks/ignore.local.tsv` (same format, not in this repository).
+
 ## Toolboxes
 
 - [starship](https://starship.rs/) : Shell prompt

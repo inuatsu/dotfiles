@@ -1,0 +1,8 @@
+# Findings to ignore in scan.sh: <rule id><TAB><extended regex matched against the file path>[<TAB><sha256 prefix of the value>].
+# The sha256 prefix is the one shown in last-scan.txt; it keeps matching when the value moves to another line.
+# Keep each entry narrow: one rule, one file. Entries that should not be published go in
+# ~/.local/state/betterleaks/ignore.local.tsv, which has the same format.
+private-key	/\.colima/_lima/_config/user$
+generic-api-key	/\.config/op/config$
+generic-password	/\.config/mise/config\.toml$
+generic-password	/apps/mise\.test\.toml$
