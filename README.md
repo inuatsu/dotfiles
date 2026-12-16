@@ -140,6 +140,18 @@ instead of tokens stored by `gh` or the keychain.
 - `.config/ghtkn-wrapper/bin/gh` runs `gh` through `ghtkn exec`. It comes first in `PATH` via `.zshrc` and mise's `env._.path`.
 - After each login, run `ghtkn agent unlock`. When a token expires (8 hours), run `ghtkn auth` (and `ghtkn auth <app>` for other apps).
 
+### Google Cloud authentication from 1Password (macOS)
+
+`gcloud` reads user credentials from a 1Password document instead of its credential store (`~/.config/gcloud/credentials.db`).
+
+- `.config/gcloud-wrapper/bin/gcloud` fetches the document into a private temporary directory, passes it to gcloud via
+  `CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE`, and deletes it when the command exits. It comes first in `PATH` like the `gh` wrapper.
+- The document defaults to `gcloud credentials` in the `Private` vault of the personal account `my.1password.com`
+  (`GCLOUD_OP_ITEM` / `GCLOUD_OP_ACCOUNT` / `GCLOUD_OP_VAULT` override them).
+- To create it: `gcloud auth application-default login`, then
+  `op document create ~/.config/gcloud/application_default_credentials.json --title "gcloud credentials" --account my.1password.com --vault Private`,
+  and delete the JSON file.
+
 ## Toolboxes
 
 - [starship](https://starship.rs/) : Shell prompt
