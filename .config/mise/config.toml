@@ -18,6 +18,10 @@ depends = ["update:*"]
 description = "Scan this machine for credentials left behind by tools and shells"
 run = "~/.config/betterleaks/scan.sh"
 
+[tasks."tamper:check"]
+description = "Check the dotfiles, the programs built from them, LaunchAgents and Git hooks for changes"
+run = "~/.config/tamper-check/check.sh"
+
 [tasks."doctor:mise"]
 description = "Check mise installation for possible problems"
 run = "mise doctor"

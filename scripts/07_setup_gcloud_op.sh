@@ -16,7 +16,9 @@ export PATH="${HOME}/.local/share/mise/shims:${PATH}"
 
 # Build gcloud-op, which reads the gcloud credentials from 1Password (Touch ID) only while gcloud runs.
 # Desktop app integration of the 1Password SDK needs cgo. go is installed by mise.
-CGO_ENABLED=1 go -C "${HOME}/.config/gcloud-wrapper/gcloud-op" build -trimpath \
+# go build leaves an existing file whose build ID matches, even if its content was changed, so remove it first.
+rm -f "${HOME}/.local/share/gcloud-op/gcloud-op"
+CGO_ENABLED=1 go -C "${HOME}/.config/gcloud-wrapper/gcloud-op" build -trimpath -buildvcs=false \
   -o "${HOME}/.local/share/gcloud-op/gcloud-op" .
 echo "gcloud-op is built."
 

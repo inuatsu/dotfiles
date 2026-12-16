@@ -200,6 +200,20 @@ Claude Code settings, LaunchAgents and so on. Claude Code transcripts are left o
   Keep each entry to one rule and one file. The sha256 prefix is the one in `last-scan.txt`; with it, only that value is ignored even if it moves.
   Entries that should not be published go in `~/.local/state/betterleaks/ignore.local.tsv` (same format, not in this repository).
 
+### Daily check for changes to the credential tooling (macOS)
+
+Something running as this user could rewrite the wrappers, `ghtkn-op` or `gcloud-op`, or add a LaunchAgent, and catch
+credentials the next time you approve Touch ID. That can't be prevented here, but `.config/tamper-check/check.sh` notices it:
+
+- the dotfiles have no uncommitted changes, and local `main` matches `main` on GitHub
+- the links made by `scripts/01_link.sh` still point into the dotfiles
+- `ghtkn-op` and `gcloud-op` are byte for byte what their sources build to (built with `-trimpath -buildvcs=false`, which is reproducible)
+- LaunchAgents and the dotfiles' Git hooks match the ones last accepted (`~/.local/state/tamper-check/baseline.txt`)
+
+`scripts/06_setup_secret_scan.sh` runs it every day at 12:35 (LaunchAgent `local.tamper-check`, log in
+`~/Library/Logs/tamper-check.log`); run it by hand with `mise run tamper:check`. After adding a LaunchAgent yourself,
+run `~/.config/tamper-check/check.sh --accept`. Work in progress on dotfiles is reported too, as uncommitted changes.
+
 ## Toolboxes
 
 - [starship](https://starship.rs/) : Shell prompt

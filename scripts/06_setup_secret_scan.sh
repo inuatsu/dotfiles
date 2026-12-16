@@ -12,12 +12,13 @@ if [[ -n "${CI:-}" ]]; then
   exit 0
 fi
 
-# Run ~/.config/betterleaks/scan.sh every day. It shows a notification when it finds something.
-label="local.betterleaks-scan"
-plist="${HOME}/Library/LaunchAgents/${label}.plist"
-log="${HOME}/Library/Logs/betterleaks-scan.log"
-mkdir -p "$(dirname "${plist}")"
-cat > "${plist}" << PLIST
+# Schedules a script every day at the given time. The scripts show a notification when they find something.
+schedule_daily() {
+  local label=$1 script=$2 hour=$3 minute=$4
+  local plist="${HOME}/Library/LaunchAgents/${label}.plist"
+  local log="${HOME}/Library/Logs/${label#local.}.log"
+  mkdir -p "$(dirname "${plist}")"
+  cat > "${plist}" << PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -27,14 +28,14 @@ cat > "${plist}" << PLIST
   <key>ProgramArguments</key>
   <array>
     <string>/bin/bash</string>
-    <string>${HOME}/.config/betterleaks/scan.sh</string>
+    <string>${script}</string>
   </array>
   <key>StartCalendarInterval</key>
   <dict>
     <key>Hour</key>
-    <integer>12</integer>
+    <integer>${hour}</integer>
     <key>Minute</key>
-    <integer>30</integer>
+    <integer>${minute}</integer>
   </dict>
   <key>StandardOutPath</key>
   <string>${log}</string>
@@ -43,8 +44,14 @@ cat > "${plist}" << PLIST
 </dict>
 </plist>
 PLIST
+  # Reload so that edits to the plist take effect.
+  launchctl bootout "gui/$(id -u)/${label}" 2> /dev/null || true
+  launchctl bootstrap "gui/$(id -u)" "${plist}"
+  printf 'Scheduled %s (daily at %d:%02d).\n' "${label}" "${hour}" "${minute}"
+}
 
-# Reload so that edits to the plist take effect.
-launchctl bootout "gui/$(id -u)/${label}" 2> /dev/null || true
-launchctl bootstrap "gui/$(id -u)" "${plist}"
-echo "Scheduled ${label} (daily at 12:30)."
+schedule_daily local.betterleaks-scan "${HOME}/.config/betterleaks/scan.sh" 12 30
+schedule_daily local.tamper-check "${HOME}/.config/tamper-check/check.sh" 12 35
+
+# These scripts write LaunchAgents themselves, so take the current ones as expected.
+"${HOME}/.config/tamper-check/check.sh" --accept
