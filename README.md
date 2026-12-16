@@ -155,14 +155,17 @@ locks it again. The 1Password app asks for Touch ID each time, as it does for aw
 
 `gcloud` reads user credentials from a 1Password document instead of its credential store (`~/.config/gcloud/credentials.db`).
 
-- `.config/gcloud-wrapper/bin/gcloud` fetches the document into a private temporary directory, passes it to gcloud via
-  `CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE`, and deletes it when the command exits. It comes first in `PATH` like the `gh` wrapper.
-- Right after reading the document, the wrapper runs `op signout`: otherwise the 1Password CLI keeps the terminal
-  authorized for 10 minutes, and anything started from it could read items without Touch ID. Each run asks for Touch ID.
+- `.config/gcloud-wrapper/bin/gcloud` runs `gcloud-op` (`.config/gcloud-wrapper/gcloud-op`, built into
+  `~/.local/share/gcloud-op` by `scripts/07_setup_gcloud_op.sh`). It comes first in `PATH` like the `gh` wrapper.
+- `gcloud-op` reads the document with the 1Password SDK (the 1Password app asks for Touch ID each time, as for aws-sso),
+  writes it to a private temporary directory, passes it to gcloud via `CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE`, and deletes
+  it when gcloud exits, together with `access_tokens.db` (access tokens valid for an hour).
 - The wrapper also sets `CLOUDSDK_CORE_DISABLE_FILE_LOGGING=true`: gcloud's debug logs otherwise keep token responses,
-  refresh tokens included, under `~/.config/gcloud/logs`. It also deletes `access_tokens.db` (access tokens valid for an hour) on exit.
-- The document defaults to `gcloud credentials` in the `Private` vault of the personal account `my.1password.com`
-  (`GCLOUD_OP_ITEM` / `GCLOUD_OP_ACCOUNT` / `GCLOUD_OP_VAULT` override them).
+  refresh tokens included, under `~/.config/gcloud/logs`.
+- The document defaults to `gcloud credentials` in the personal vault, which the SDK calls `Personal` (the CLI calls it
+  `Private`; `GCLOUD_OP_ITEM` / `GCLOUD_OP_VAULT` override them).
+  The account is the personal account `my.1password.com`, whose UUID the setup script writes to `~/.config/gcloud-op/account`
+  (`GCLOUD_OP_ACCOUNT` overrides it with an account name or UUID).
 - To create it: `gcloud auth application-default login`, then
   `op document create ~/.config/gcloud/application_default_credentials.json --title "gcloud credentials" --account my.1password.com --vault Private`,
   and delete the JSON file.
