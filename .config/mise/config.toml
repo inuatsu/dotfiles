@@ -69,6 +69,7 @@ python = [
 ripgrep = "latest"
 ruby = ["4", "3"]
 rust = "latest"
+sheldon = "latest"
 sops = "latest"
 starship = "latest"
 stylua = "latest"

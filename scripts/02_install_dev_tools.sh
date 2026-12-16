@@ -46,19 +46,6 @@ install_mise() {
   fi
 }
 
-install_sheldon() {
-  if ! command -v sheldon &> /dev/null; then
-    if [ "${machine}" = "Linux" ]; then
-      curl --proto '=https' -fLsS https://rossmacarthur.github.io/install/crate.sh \
-        | bash -s -- --repo rossmacarthur/sheldon --to ${HOME}/.local/bin
-    elif [ "${machine}" = "macOS" ]; then
-      brew install sheldon
-    fi
-  else
-    echo "sheldon already installed."
-  fi
-}
-
 update_docker_config() {
   DOCKER_CONFIG="${HOME}/.docker/config.json"
   PLUGIN_KEY="cliPluginsExtraDirs"
@@ -185,7 +172,6 @@ install_npm_packages() {
 
 install_wezterm & pids+=($!)
 install_mise & pids+=($!)
-install_sheldon & pids+=($!)
 install_docker & pids+=($!)
 install_typos_lsp & pids+=($!)
 
