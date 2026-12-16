@@ -23,7 +23,8 @@ case "${1:-}" in
 esac
 
 tmp_dir=$(mktemp -d)
-trap 'rm -rf "${tmp_dir}"' EXIT
+# gcloud caches access tokens (valid for an hour) in access_tokens.db even for override credentials; drop them too.
+trap 'rm -rf "${tmp_dir}" "${CLOUDSDK_CONFIG:-${HOME}/.config/gcloud}"/access_tokens.db*' EXIT
 trap 'exit 130' INT
 trap 'exit 143' HUP TERM
 op document get "${GCLOUD_OP_ITEM:-gcloud credentials}" --account "${GCLOUD_OP_ACCOUNT:-my.1password.com}" \
