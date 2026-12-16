@@ -149,6 +149,8 @@ instead of tokens stored by `gh` or the keychain.
 
 - `.config/gcloud-wrapper/bin/gcloud` fetches the document into a private temporary directory, passes it to gcloud via
   `CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE`, and deletes it when the command exits. It comes first in `PATH` like the `gh` wrapper.
+- Right after reading the document, the wrapper runs `op signout`: otherwise the 1Password CLI keeps the terminal
+  authorized for 10 minutes, and anything started from it could read items without Touch ID. Each run asks for Touch ID.
 - The wrapper also sets `CLOUDSDK_CORE_DISABLE_FILE_LOGGING=true`: gcloud's debug logs otherwise keep token responses,
   refresh tokens included, under `~/.config/gcloud/logs`. It also deletes `access_tokens.db` (access tokens valid for an hour) on exit.
 - The document defaults to `gcloud credentials` in the `Private` vault of the personal account `my.1password.com`
