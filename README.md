@@ -152,6 +152,17 @@ instead of tokens stored by `gh` or the keychain.
   `op document create ~/.config/gcloud/application_default_credentials.json --title "gcloud credentials" --account my.1password.com --vault Private`,
   and delete the JSON file.
 
+### Docker login to Amazon ECR (macOS)
+
+`docker` gets ECR tokens from [amazon-ecr-credential-helper](https://github.com/awslabs/amazon-ecr-credential-helper)
+with the AWS credentials of the calling process, instead of tokens stored in the keychain by `docker login`.
+
+- `scripts/05_setup_docker_ecr.sh` sets `credHelpers` to `ecr-login` in `~/.docker/config.json` for one registry per
+  AWS account in `aws-sso list`, in the account's default region. It replaces the ECR entries each time, so re-run it
+  when accounts are added or removed. Don't `docker login` to ECR: it would store the token in the keychain again.
+- `AWS_ECR_DISABLE_CACHE=true` (`.zshrc` and mise's `[env]`) keeps the helper from caching tokens under `~/.ecr`.
+- Run Docker through aws-sso for the registry's account, e.g. `aws-sso exec --profile <profile> -- docker pull <image>`.
+
 ## Toolboxes
 
 - [starship](https://starship.rs/) : Shell prompt
