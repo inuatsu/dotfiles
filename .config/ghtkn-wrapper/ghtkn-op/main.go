@@ -47,7 +47,11 @@ func run(args []string) int {
 
 func runCommand(command []string) int {
 	code := 0
-	err := whileUnlocked(func() error {
+	operation := gitCommand()
+	if operation == "" {
+		operation = strings.Join(command, " ")
+	}
+	err := whileUnlocked(operation, func() error {
 		cmd := exec.Command(command[0], command[1:]...) //nolint:gosec // The caller chooses the command on purpose.
 		cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 		err := cmd.Run()
@@ -67,7 +71,7 @@ func runCommand(command []string) int {
 
 func execWithToken(name string, command []string) int {
 	var token bytes.Buffer
-	err := whileUnlocked(func() error {
+	err := whileUnlocked(strings.Join(command, " "), func() error {
 		cmd := exec.Command("ghtkn", "get") //nolint:gosec
 		cmd.Stdout, cmd.Stderr = &token, os.Stderr
 		return cmd.Run()
@@ -89,7 +93,7 @@ func execWithToken(name string, command []string) int {
 
 // whileUnlocked runs fn with the agent unlocked and locks the agent afterwards, even if fn fails or the user
 // presses Ctrl-C. Concurrent callers wait for each other, so one can't lock the agent while another still needs it.
-func whileUnlocked(fn func() error) error {
+func whileUnlocked(operation string, fn func() error) error {
 	signals := make(chan os.Signal, 1)
 	signal.Notify(signals, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 	defer signal.Stop(signals)
@@ -115,6 +119,7 @@ func whileUnlocked(fn func() error) error {
 		}
 	}()
 	if status.Locked {
+		notifyTouchID("ghtkn-op", operation)
 		if err := unlock(ctx, socket); err != nil {
 			return err
 		}

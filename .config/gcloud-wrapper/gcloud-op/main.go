@@ -40,6 +40,7 @@ func run(args []string) int {
 	}
 	defer cleanUp(tmpDir)
 
+	notifyTouchID("gcloud-op", strings.TrimSpace("gcloud "+strings.Join(args, " ")))
 	credentials, err := readDocument(context.Background())
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "gcloud-op: read the credentials from 1Password:", err)
