@@ -136,25 +136,36 @@ Rendering is skipped when no 1Password account is available (e.g. on CI).
 `gh` and Git use short-lived GitHub App user access tokens from [ghtkn](https://github.com/suzuki-shunsuke/ghtkn)
 instead of tokens stored by `gh` or the keychain.
 
-- `scripts/04_setup_ghtkn.sh` starts the ghtkn agent at login (launchd) and makes `!ghtkn git-credential` the only Git credential helper for GitHub.
-- `.config/ghtkn-wrapper/bin/gh` runs `gh` through `ghtkn exec`. It comes first in `PATH` via `.zshrc` and mise's `env._.path`.
-- The agent locks itself when the screen is locked or the Mac wakes from sleep (`.config/ghtkn-wrapper/lock-when-away.sh`,
-  LaunchAgent `local.ghtkn-lock-when-away`, every 30 seconds), so other processes can't get tokens while you're away.
-- After each login and whenever the agent has been locked, run `ghtkn agent unlock`. When a token expires (8 hours),
-  run `ghtkn auth` (and `ghtkn auth <app>` for other apps).
+The agent stays locked, so other processes can't get tokens from it. `ghtkn-op` (`.config/ghtkn-wrapper/ghtkn-op`)
+reads the agent passphrase from 1Password with the 1Password SDK, unlocks the agent only while a token is fetched, and
+locks it again. The 1Password app asks for Touch ID each time, as it does for aws-sso.
+
+- `scripts/04_setup_ghtkn.sh` starts the ghtkn agent at login (launchd), builds `ghtkn-op` into `~/.local/share/ghtkn-op`,
+  and makes `.config/ghtkn-wrapper/git-credential.sh` the only Git credential helper for GitHub.
+- `.config/ghtkn-wrapper/bin/gh` runs `gh` with a token from `ghtkn-op exec`. It comes first in `PATH` via `.zshrc` and
+  mise's `env._.path`. Git asks for a token (`get`) through `ghtkn-op run`.
+- Store the agent passphrase in 1Password as `op://Employee/ghtkn agent passphrase/password`. The 1Password account comes
+  from `templates/ghtkn/op-account.tpl` (rendered to `~/.config/ghtkn/op-account`), or from `GHTKN_OP_ACCOUNT`.
+- In case the agent is left unlocked by hand, it locks itself when the screen is locked or the Mac wakes from sleep
+  (`.config/ghtkn-wrapper/lock-when-away.sh`, LaunchAgent `local.ghtkn-lock-when-away`, every 30 seconds).
+- When a token expires (8 hours), run `~/.local/share/ghtkn-op/ghtkn-op run -- ghtkn auth` (add the app name for other apps).
+- mise's GitHub requests (`credential_command`) get no token while the agent is locked and go unauthenticated.
 
 ### Google Cloud authentication from 1Password (macOS)
 
 `gcloud` reads user credentials from a 1Password document instead of its credential store (`~/.config/gcloud/credentials.db`).
 
-- `.config/gcloud-wrapper/bin/gcloud` fetches the document into a private temporary directory, passes it to gcloud via
-  `CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE`, and deletes it when the command exits. It comes first in `PATH` like the `gh` wrapper.
-- Right after reading the document, the wrapper runs `op signout`: otherwise the 1Password CLI keeps the terminal
-  authorized for 10 minutes, and anything started from it could read items without Touch ID. Each run asks for Touch ID.
+- `.config/gcloud-wrapper/bin/gcloud` runs `gcloud-op` (`.config/gcloud-wrapper/gcloud-op`, built into
+  `~/.local/share/gcloud-op` by `scripts/07_setup_gcloud_op.sh`). It comes first in `PATH` like the `gh` wrapper.
+- `gcloud-op` reads the document with the 1Password SDK (the 1Password app asks for Touch ID each time, as for aws-sso),
+  writes it to a private temporary directory, passes it to gcloud via `CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE`, and deletes
+  it when gcloud exits, together with `access_tokens.db` (access tokens valid for an hour).
 - The wrapper also sets `CLOUDSDK_CORE_DISABLE_FILE_LOGGING=true`: gcloud's debug logs otherwise keep token responses,
-  refresh tokens included, under `~/.config/gcloud/logs`. It also deletes `access_tokens.db` (access tokens valid for an hour) on exit.
-- The document defaults to `gcloud credentials` in the `Private` vault of the personal account `my.1password.com`
-  (`GCLOUD_OP_ITEM` / `GCLOUD_OP_ACCOUNT` / `GCLOUD_OP_VAULT` override them).
+  refresh tokens included, under `~/.config/gcloud/logs`.
+- The document defaults to `gcloud credentials` in the personal vault, which the SDK calls `Personal` (the CLI calls it
+  `Private`; `GCLOUD_OP_ITEM` / `GCLOUD_OP_VAULT` override them).
+  The account is the personal account `my.1password.com`, whose UUID the setup script writes to `~/.config/gcloud-op/account`
+  (`GCLOUD_OP_ACCOUNT` overrides it with an account name or UUID).
 - To create it: `gcloud auth application-default login`, then
   `op document create ~/.config/gcloud/application_default_credentials.json --title "gcloud credentials" --account my.1password.com --vault Private`,
   and delete the JSON file.

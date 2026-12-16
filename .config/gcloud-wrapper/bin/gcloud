@@ -22,16 +22,6 @@ case "${1:-}" in
     ;;
 esac
 
-tmp_dir=$(mktemp -d)
-# gcloud caches access tokens (valid for an hour) in access_tokens.db even for override credentials; drop them too.
-trap 'rm -rf "${tmp_dir}" "${CLOUDSDK_CONFIG:-${HOME}/.config/gcloud}"/access_tokens.db*' EXIT
-trap 'exit 130' INT
-trap 'exit 143' HUP TERM
-op_account="${GCLOUD_OP_ACCOUNT:-my.1password.com}"
-op document get "${GCLOUD_OP_ITEM:-gcloud credentials}" --account "${op_account}" \
-  --vault "${GCLOUD_OP_VAULT:-Private}" \
-  --out-file "${tmp_dir}/credentials.json" > /dev/null
-# The 1Password CLI keeps a terminal authorized for 10 minutes, so anything started from this terminal meanwhile
-# could read items without Touch ID. Sign out right after the read to end that.
-op signout --account "${op_account}" > /dev/null 2>&1 || true
-CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE="${tmp_dir}/credentials.json" gcloud "$@"
+# gcloud-op reads the credentials from 1Password (Touch ID), gives them to gcloud in a temporary file, and
+# deletes that file and the access tokens gcloud cached when gcloud exits.
+exec "${HOME}/.local/share/gcloud-op/gcloud-op" "$@"

@@ -12,7 +12,7 @@ if [[ -n "${CI:-}" ]]; then
   exit 0
 fi
 
-# Start the ghtkn agent at login. It starts locked; run `ghtkn agent unlock` after each login.
+# Start the ghtkn agent at login. It starts locked and stays locked: ghtkn-op unlocks it only while a token is needed.
 label="com.github.suzuki-shunsuke.ghtkn-agent"
 plist="${HOME}/Library/LaunchAgents/${label}.plist"
 log="${HOME}/Library/Logs/ghtkn-agent.log"
@@ -46,7 +46,14 @@ if ! launchctl print "gui/$(id -u)/${label}" &> /dev/null; then
 fi
 echo "ghtkn agent is registered with launchd."
 
-# Lock the agent when the screen is locked or the Mac wakes from sleep. Run `ghtkn agent unlock` when you're back.
+# Build ghtkn-op, which unlocks the agent with its passphrase from 1Password (Touch ID) only while a command needs a
+# token. Desktop app integration of the 1Password SDK needs cgo. go is installed by mise.
+PATH="${HOME}/.local/share/mise/shims:${PATH}" CGO_ENABLED=1 \
+  go -C "${HOME}/.config/ghtkn-wrapper/ghtkn-op" build -trimpath -o "${HOME}/.local/share/ghtkn-op/ghtkn-op" .
+echo "ghtkn-op is built."
+
+# In case the agent was left unlocked (e.g. by `ghtkn agent unlock`), lock it when the screen is locked or the Mac
+# wakes from sleep.
 lock_label="local.ghtkn-lock-when-away"
 lock_plist="${HOME}/Library/LaunchAgents/${lock_label}.plist"
 cat > "${lock_plist}" << EOF
@@ -81,6 +88,6 @@ git config --global --unset-all credential.https://github.com.helper || true
 git config --global --unset-all credential.https://github.com.useHttpPath || true
 git config --global --add credential.helper ''
 git config --global --add credential.https://github.com.helper ''
-git config --global --add credential.https://github.com.helper '!ghtkn git-credential'
+git config --global --add credential.https://github.com.helper "!${HOME}/.config/ghtkn-wrapper/git-credential.sh"
 git config --global credential.https://github.com.useHttpPath true
 echo "Git uses ghtkn for GitHub credentials."
