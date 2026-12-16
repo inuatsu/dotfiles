@@ -138,7 +138,10 @@ instead of tokens stored by `gh` or the keychain.
 
 - `scripts/04_setup_ghtkn.sh` starts the ghtkn agent at login (launchd) and makes `!ghtkn git-credential` the only Git credential helper for GitHub.
 - `.config/ghtkn-wrapper/bin/gh` runs `gh` through `ghtkn exec`. It comes first in `PATH` via `.zshrc` and mise's `env._.path`.
-- After each login, run `ghtkn agent unlock`. When a token expires (8 hours), run `ghtkn auth` (and `ghtkn auth <app>` for other apps).
+- The agent locks itself when the screen is locked or the Mac wakes from sleep (`.config/ghtkn-wrapper/lock-when-away.sh`,
+  LaunchAgent `local.ghtkn-lock-when-away`, every 30 seconds), so other processes can't get tokens while you're away.
+- After each login and whenever the agent has been locked, run `ghtkn agent unlock`. When a token expires (8 hours),
+  run `ghtkn auth` (and `ghtkn auth <app>` for other apps).
 
 ### Google Cloud authentication from 1Password (macOS)
 
@@ -147,7 +150,7 @@ instead of tokens stored by `gh` or the keychain.
 - `.config/gcloud-wrapper/bin/gcloud` fetches the document into a private temporary directory, passes it to gcloud via
   `CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE`, and deletes it when the command exits. It comes first in `PATH` like the `gh` wrapper.
 - The wrapper also sets `CLOUDSDK_CORE_DISABLE_FILE_LOGGING=true`: gcloud's debug logs otherwise keep token responses,
-  refresh tokens included, under `~/.config/gcloud/logs`.
+  refresh tokens included, under `~/.config/gcloud/logs`. It also deletes `access_tokens.db` (access tokens valid for an hour) on exit.
 - The document defaults to `gcloud credentials` in the `Private` vault of the personal account `my.1password.com`
   (`GCLOUD_OP_ITEM` / `GCLOUD_OP_ACCOUNT` / `GCLOUD_OP_VAULT` override them).
 - To create it: `gcloud auth application-default login`, then
