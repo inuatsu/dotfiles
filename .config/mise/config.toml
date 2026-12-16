@@ -16,7 +16,7 @@ depends = ["update:*"]
 
 [tasks."doctor:mise"]
 description = "Check mise installation for possible problems"
-run = "source ~/.zprofile && mise doctor"
+run = "mise doctor"
 
 [tasks."doctor:brew"]
 description = "Check possible problems with brew"
@@ -31,15 +31,21 @@ description = "Check issues with configuration of all the dev tools"
 depends = ["doctor:*"]
 
 [tools]
+1password = "latest"
 actionlint = "latest"
+"aqua:Songmu/ecschedule" = "0"
 aube = "latest"
+aws-cli = { version = "latest", symlink_bins = "true" }
 aws-sso = "latest"
 bat = "latest"
 bottom = "latest"
 claude = "latest"
 ecspresso = "latest"
+editorconfig-checker = "latest"
 eza = "latest"
 fd = "latest"
+gcloud = "latest"
+gh = "latest"
 ghtkn = "latest"
 git-cliff = "latest"
 github-cli = "latest"
@@ -51,15 +57,19 @@ lefthook = "latest"
 lua = "latest"
 lua-language-server = "latest"
 neovim = "latest"
-node = "24"
+node = ["26", "24"]
 "npm:@colbymchenry/codegraph" = "latest"
 pinact = "latest"
 pipx = "latest"
 poetry = "latest"
-python = { version = "3.11.17", postinstall = 'chmod -R g-w "$MISE_TOOL_INSTALL_PATH"' }
+python = [
+  { version = "3.14", postinstall = 'chmod -R g-w "$MISE_TOOL_INSTALL_PATH"' },
+  { version = "3.11", postinstall = 'chmod -R g-w "$MISE_TOOL_INSTALL_PATH"' },
+]
 ripgrep = "latest"
-ruby = "3.4.11"
+ruby = ["4", "3"]
 rust = "latest"
+sheldon = "latest"
 sops = "latest"
 starship = "latest"
 stylua = "latest"
@@ -67,7 +77,6 @@ taplo = "latest"
 terraform = "1.3.1"
 terraform-ls = "latest"
 terragrunt = "0.52.2"
-tirith = "latest"
 typos = "latest"
 usage = "latest"
 uv = "latest"

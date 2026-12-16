@@ -79,5 +79,3 @@ alias claude='command claude --settings ~/.claude/profiles/lean.json'
 alias claude-aws='command claude --settings ~/.claude/profiles/aws.json'
 alias claude-sf='command claude --settings ~/.claude/profiles/sf.json'
 alias claude-full='command claude --settings ~/.claude/profiles/full.json'
-
-eval "$(tirith init --shell zsh)"
