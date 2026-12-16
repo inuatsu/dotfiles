@@ -37,6 +37,8 @@ if [[ -z "$(op account list 2> /dev/null)" ]]; then
 fi
 
 umask 077
+# The 1Password CLI keeps this terminal authorized for 10 minutes after rendering; end that when the script exits.
+trap 'op signout --all > /dev/null 2>&1 || true' EXIT
 for entry in "${templates[@]}"; do
   template="${TEMPLATES_DIR}/${entry%%:*}"
   destination="${entry#*:}"
