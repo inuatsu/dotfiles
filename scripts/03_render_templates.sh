@@ -11,6 +11,7 @@ TEMPLATES_DIR="${PROJECT_ROOT}/templates"
 templates=(
   "aws-sso/config.yaml.tpl:${HOME}/.config/aws-sso/config.yaml"
   "ghtkn/ghtkn.yaml.tpl:${HOME}/.config/ghtkn/ghtkn.yaml"
+  "ghtkn/op-account.tpl:${HOME}/.config/ghtkn/op-account"
 )
 
 if [[ "$(uname -s)" != Darwin* ]]; then

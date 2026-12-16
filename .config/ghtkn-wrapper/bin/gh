@@ -19,4 +19,5 @@ if [ -z "${GHTKN_APP:-}" ]; then
   esac
 fi
 
-exec ghtkn exec -e GH_TOKEN -- gh "$@"
+# ghtkn-op unlocks the agent (Touch ID) only while it gets the token, then runs gh with it.
+exec "${HOME}/.local/share/ghtkn-op/ghtkn-op" exec -e GH_TOKEN -- gh "$@"

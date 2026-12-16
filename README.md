@@ -136,12 +136,20 @@ Rendering is skipped when no 1Password account is available (e.g. on CI).
 `gh` and Git use short-lived GitHub App user access tokens from [ghtkn](https://github.com/suzuki-shunsuke/ghtkn)
 instead of tokens stored by `gh` or the keychain.
 
-- `scripts/04_setup_ghtkn.sh` starts the ghtkn agent at login (launchd) and makes `!ghtkn git-credential` the only Git credential helper for GitHub.
-- `.config/ghtkn-wrapper/bin/gh` runs `gh` through `ghtkn exec`. It comes first in `PATH` via `.zshrc` and mise's `env._.path`.
-- The agent locks itself when the screen is locked or the Mac wakes from sleep (`.config/ghtkn-wrapper/lock-when-away.sh`,
-  LaunchAgent `local.ghtkn-lock-when-away`, every 30 seconds), so other processes can't get tokens while you're away.
-- After each login and whenever the agent has been locked, run `ghtkn agent unlock`. When a token expires (8 hours),
-  run `ghtkn auth` (and `ghtkn auth <app>` for other apps).
+The agent stays locked, so other processes can't get tokens from it. `ghtkn-op` (`.config/ghtkn-wrapper/ghtkn-op`)
+reads the agent passphrase from 1Password with the 1Password SDK, unlocks the agent only while a token is fetched, and
+locks it again. The 1Password app asks for Touch ID each time, as it does for aws-sso.
+
+- `scripts/04_setup_ghtkn.sh` starts the ghtkn agent at login (launchd), builds `ghtkn-op` into `~/.local/share/ghtkn-op`,
+  and makes `.config/ghtkn-wrapper/git-credential.sh` the only Git credential helper for GitHub.
+- `.config/ghtkn-wrapper/bin/gh` runs `gh` with a token from `ghtkn-op exec`. It comes first in `PATH` via `.zshrc` and
+  mise's `env._.path`. Git asks for a token (`get`) through `ghtkn-op run`.
+- Store the agent passphrase in 1Password as `op://Employee/ghtkn agent passphrase/password`. The 1Password account comes
+  from `templates/ghtkn/op-account.tpl` (rendered to `~/.config/ghtkn/op-account`), or from `GHTKN_OP_ACCOUNT`.
+- In case the agent is left unlocked by hand, it locks itself when the screen is locked or the Mac wakes from sleep
+  (`.config/ghtkn-wrapper/lock-when-away.sh`, LaunchAgent `local.ghtkn-lock-when-away`, every 30 seconds).
+- When a token expires (8 hours), run `~/.local/share/ghtkn-op/ghtkn-op run -- ghtkn auth` (add the app name for other apps).
+- mise's GitHub requests (`credential_command`) get no token while the agent is locked and go unauthenticated.
 
 ### Google Cloud authentication from 1Password (macOS)
 
