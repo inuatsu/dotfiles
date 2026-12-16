@@ -31,8 +31,8 @@ description = "Check issues with configuration of all the dev tools"
 depends = ["doctor:*"]
 
 [env]
-# mise puts _.path ahead of tool paths, so the ghtkn wrapper of gh wins over the gh installed below.
-_.path = ["{{env.HOME}}/.config/ghtkn-wrapper/bin"]
+# mise puts _.path ahead of tool paths, so the wrappers of gh and gcloud win over the tools installed below.
+_.path = ["{{env.HOME}}/.config/ghtkn-wrapper/bin", "{{env.HOME}}/.config/gcloud-wrapper/bin"]
 
 [tools]
 1password = "latest"

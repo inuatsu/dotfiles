@@ -1,0 +1,30 @@
+#!/bin/sh
+# Runs gcloud with user credentials from 1Password instead of gcloud's credential store.
+# The credential file exists only while the command runs.
+set -eu
+self_dir=$(cd "$(dirname "$0")" && pwd)
+PATH=$(printf '%s' "${PATH}" | tr ':' '\n' | grep -vxF "${self_dir}" | paste -sd: -)
+export PATH
+
+if [ -n "${CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE:-}" ] || [ -n "${CLOUDSDK_AUTH_ACCESS_TOKEN_FILE:-}" ] \
+  || [ -n "${CLOUDSDK_AUTH_ACCESS_TOKEN:-}" ] || ! command -v op > /dev/null 2>&1; then
+  exec gcloud "$@"
+fi
+# Commands that need no credentials (or that manage them) skip 1Password and its Touch ID prompt.
+case "${1:-}" in
+  "" | -h | --help | help | version | info | topic | config | components) exec gcloud "$@" ;;
+  auth)
+    case "${2:-}" in
+      login | revoke | application-default | list) exec gcloud "$@" ;;
+    esac
+    ;;
+esac
+
+tmp_dir=$(mktemp -d)
+trap 'rm -rf "${tmp_dir}"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' HUP TERM
+op document get "${GCLOUD_OP_ITEM:-gcloud credentials}" --account "${GCLOUD_OP_ACCOUNT:-my.1password.com}" \
+  --vault "${GCLOUD_OP_VAULT:-Private}" \
+  --out-file "${tmp_dir}/credentials.json" > /dev/null
+CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE="${tmp_dir}/credentials.json" gcloud "$@"
