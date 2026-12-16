@@ -146,6 +146,8 @@ instead of tokens stored by `gh` or the keychain.
 
 - `.config/gcloud-wrapper/bin/gcloud` fetches the document into a private temporary directory, passes it to gcloud via
   `CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE`, and deletes it when the command exits. It comes first in `PATH` like the `gh` wrapper.
+- The wrapper also sets `CLOUDSDK_CORE_DISABLE_FILE_LOGGING=true`: gcloud's debug logs otherwise keep token responses,
+  refresh tokens included, under `~/.config/gcloud/logs`.
 - The document defaults to `gcloud credentials` in the `Private` vault of the personal account `my.1password.com`
   (`GCLOUD_OP_ITEM` / `GCLOUD_OP_ACCOUNT` / `GCLOUD_OP_VAULT` override them).
 - To create it: `gcloud auth application-default login`, then
