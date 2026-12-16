@@ -1,0 +1,22 @@
+#!/bin/sh
+# Runs gh with a short-lived GitHub App user access token from ghtkn instead of a token stored by gh.
+set -eu
+
+# Drop this directory from PATH so that `gh` below resolves to the real gh, not to this wrapper.
+self_dir=$(cd "$(dirname "$0")" && pwd)
+PATH=$(printf '%s' "${PATH}" | tr ':' '\n' | grep -vxF "${self_dir}" | paste -sd: -)
+export PATH
+
+# A token given by the caller (CI, a container, a script) wins, as it does for gh itself.
+if [ -n "${GH_TOKEN:-}" ] || [ -n "${GITHUB_TOKEN:-}" ]; then
+  exec gh "$@"
+fi
+
+# ghtkn exec picks GHTKN_APP or the first app; personal repositories need the personal app.
+if [ -z "${GHTKN_APP:-}" ]; then
+  case "$(git remote get-url origin 2> /dev/null || true)" in
+    *github.com[:/]inuatsu/*) export GHTKN_APP=inuatsu-ghtkn ;;
+  esac
+fi
+
+exec ghtkn exec -e GH_TOKEN -- gh "$@"

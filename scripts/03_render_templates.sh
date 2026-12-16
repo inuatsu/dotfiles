@@ -10,6 +10,7 @@ TEMPLATES_DIR="${PROJECT_ROOT}/templates"
 # Pairs of "<template path relative to templates/>:<destination>".
 templates=(
   "aws-sso/config.yaml.tpl:${HOME}/.config/aws-sso/config.yaml"
+  "ghtkn/ghtkn.yaml.tpl:${HOME}/.config/ghtkn/ghtkn.yaml"
 )
 
 if [[ "$(uname -s)" != Darwin* ]]; then

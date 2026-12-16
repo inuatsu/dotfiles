@@ -30,6 +30,10 @@ run = "aube doctor"
 description = "Check issues with configuration of all the dev tools"
 depends = ["doctor:*"]
 
+[env]
+# mise puts _.path ahead of tool paths, so the ghtkn wrapper of gh wins over the gh installed below.
+_.path = ["{{env.HOME}}/.config/ghtkn-wrapper/bin"]
+
 [tools]
 1password = "latest"
 actionlint = "latest"
