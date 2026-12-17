@@ -48,8 +48,10 @@ echo "ghtkn agent is registered with launchd."
 
 # Build ghtkn-op, which unlocks the agent with its passphrase from 1Password (Touch ID) only while a command needs a
 # token. Desktop app integration of the 1Password SDK needs cgo. go is installed by mise.
+# go build leaves an existing file whose build ID matches, even if its content was changed, so remove it first.
+rm -f "${HOME}/.local/share/ghtkn-op/ghtkn-op"
 PATH="${HOME}/.local/share/mise/shims:${PATH}" CGO_ENABLED=1 \
-  go -C "${HOME}/.config/ghtkn-wrapper/ghtkn-op" build -trimpath -o "${HOME}/.local/share/ghtkn-op/ghtkn-op" .
+  go -C "${HOME}/.config/ghtkn-wrapper/ghtkn-op" build -trimpath -buildvcs=false -o "${HOME}/.local/share/ghtkn-op/ghtkn-op" .
 echo "ghtkn-op is built."
 
 # In case the agent was left unlocked (e.g. by `ghtkn agent unlock`), lock it when the screen is locked or the Mac
