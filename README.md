@@ -153,7 +153,9 @@ without that notification came from something else. Set Script Editor's notifica
   from `templates/ghtkn/op-account.tpl` (rendered to `~/.config/ghtkn/op-account`), or from `GHTKN_OP_ACCOUNT`.
 - In case the agent is left unlocked by hand, it locks itself when the screen is locked or the Mac wakes from sleep
   (`.config/ghtkn-wrapper/lock-when-away.sh`, LaunchAgent `local.ghtkn-lock-when-away`, every 30 seconds).
-- When a token expires (8 hours), run `~/.local/share/ghtkn-op/ghtkn-op run -- ghtkn auth` (add the app name for other apps).
+- When a token expires (8 hours), `gh` and Git say so; run `ghtkn auth` (add the app name for other apps, e.g.
+  `ghtkn auth inuatsu-ghtkn`). `.config/ghtkn-wrapper/bin/ghtkn` runs `ghtkn auth` through `ghtkn-op`, so there is
+  nothing to unlock by hand. The Git credential helper stops Git from asking for a user name when it has no token.
 - mise's GitHub requests (`credential_command`) get no token while the agent is locked and go unauthenticated.
 
 ### Google Cloud authentication from 1Password (macOS)

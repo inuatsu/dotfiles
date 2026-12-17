@@ -78,6 +78,7 @@ func execWithToken(name string, command []string) int {
 	})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "ghtkn-op: get a token:", err)
+		fmt.Fprintln(os.Stderr, "If the token expired (8 hours), run `ghtkn auth` (add the app name for other apps).")
 		return 1
 	}
 	path, err := exec.LookPath(command[0])
