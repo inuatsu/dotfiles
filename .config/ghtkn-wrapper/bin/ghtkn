@@ -1,0 +1,13 @@
+#!/bin/sh
+# Runs ghtkn. The agent stays locked, so `ghtkn auth` goes through ghtkn-op, which unlocks it with Touch ID while
+# the device flow runs and locks it again. Everything else goes to ghtkn as is.
+set -eu
+
+self_dir=$(cd "$(dirname "$0")" && pwd)
+PATH=$(printf '%s' "${PATH}" | tr ':' '\n' | grep -vxF "${self_dir}" | paste -sd: -)
+export PATH
+
+case "${1:-}" in
+  auth) exec "${HOME}/.local/share/ghtkn-op/ghtkn-op" run -- ghtkn "$@" ;;
+esac
+exec ghtkn "$@"
