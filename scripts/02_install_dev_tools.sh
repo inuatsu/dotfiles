@@ -46,23 +46,22 @@ install_mise() {
   fi
 }
 
-update_docker_config() {
-  DOCKER_CONFIG="${HOME}/.docker/config.json"
-  PLUGIN_KEY="cliPluginsExtraDirs"
-  PLUGIN_VALUE="/opt/homebrew/lib/docker/cli-plugins"
-
-  if [[ ! -f "${DOCKER_CONFIG}" ]]; then
-    mkdir -p ${HOME}/.docker
-    echo "{}" > "${DOCKER_CONFIG}"
-  fi
-
-  if ! jq -e ".${PLUGIN_KEY}" "${DOCKER_CONFIG}" > /dev/null; then
-    jq --arg key "${PLUGIN_KEY}" --arg value "${PLUGIN_VALUE}" '. + {($key): [$value]}' "${DOCKER_CONFIG}" > "${DOCKER_CONFIG}.tmp" && \
-      mv "${DOCKER_CONFIG}.tmp" "${DOCKER_CONFIG}"
-    echo "Added ${PLUGIN_KEY} to ${DOCKER_CONFIG}."
-  else
-    echo "${PLUGIN_KEY} already exists in ${DOCKER_CONFIG}."
-  fi
+# mise installs each version in its own directory, so the plugin is a small script that asks mise for the current binary
+# (resolved from HOME so that a project's mise.toml does not change it) instead of a symlink.
+place_docker_cli_plugin() {
+  local name="$1" tool="$2" bin="$3"
+  local plugin="${HOME}/.docker/cli-plugins/docker-${name}"
+  mkdir -p "$(dirname "${plugin}")"
+  # Docker Desktop leaves symlinks into the removed Docker.app; writing through them would fail.
+  [[ -L "${plugin}" ]] && rm -f "${plugin}"
+  cat > "${plugin}" <<EOF
+#!/bin/sh
+# Placed by dotfiles scripts/02_install_dev_tools.sh. Runs ${bin} of ${tool} from the global mise.
+bin=\$(cd "\${HOME}" && mise which ${bin}) || exit 1
+exec "\${bin}" "\$@"
+EOF
+  chmod +x "${plugin}"
+  echo "Placed ${plugin}."
 }
 
 install_docker() {
@@ -86,16 +85,9 @@ install_docker() {
     chmod +x $DOCKER_CONFIG/cli-plugins/docker-compose
     echo "docker compose installed."
   elif [ "${machine}" = "macOS" ]; then
-    if ! command -v docker &> /dev/null; then
-      echo "Installing docker and docker compose..."
-      brew install docker docker-buildx docker-compose docker-credential-helper colima
-    else
-      echo "Installing docker compose..."
-      brew install docker-buildx docker-compose docker-credential-helper colima
-    fi
-    update_docker_config
-    brew services start colima
-    echo "docker and docker compose installed."
+    # colima, lima, docker-cli, docker-compose and buildx come from the global mise (.config/mise/config.toml).
+    place_docker_cli_plugin compose docker-compose docker-compose
+    place_docker_cli_plugin buildx aqua:docker/buildx docker-cli-plugin-docker-buildx
   fi
 }
 

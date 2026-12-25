@@ -52,6 +52,7 @@ AWS_ECR_DISABLE_CACHE = "true"
 1password = "latest"
 amazon-ecr-credential-helper = "latest"
 "aqua:Songmu/ecschedule" = "0"
+"aqua:docker/buildx" = { version = "latest", minimum_release_age = "3d" }
 aube = "latest"
 aws-cli = { version = "latest", symlink_bins = "true" }
 aws-sso = "latest"
@@ -59,9 +60,9 @@ bat = "latest"
 betterleaks = "latest"
 bottom = "latest"
 claude = "latest"
-colima = "latest"
-docker-cli = "latest"
-docker-compose = "latest"
+colima = { version = "latest", minimum_release_age = "3d" }
+docker-cli = { version = "latest", minimum_release_age = "3d" }
+docker-compose = { version = "latest", minimum_release_age = "3d" }
 ecspresso = "latest"
 editorconfig-checker = "latest"
 eza = "latest"
@@ -76,7 +77,7 @@ go-jsonnet = "latest"
 hadolint = "latest"
 herdr = "latest"
 lefthook = "latest"
-lima = "latest"
+lima = { version = "latest", minimum_release_age = "3d" }
 lua = "latest"
 lua-language-server = "latest"
 neovim = "latest"
