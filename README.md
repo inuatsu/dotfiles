@@ -185,11 +185,14 @@ with the AWS credentials of the calling process, instead of tokens stored in the
 - `scripts/05_setup_docker_ecr.sh` sets `credHelpers` to `ecr-login-sso` in `~/.docker/config.json` for one registry per
   AWS account in `aws-sso list`, in the account's default region. It replaces the ECR entries each time, so re-run it
   when accounts are added or removed. Don't `docker login` to ECR: it would store the token in the keychain again.
+  It also drops a `credsStore` of `ecr-login`, or one whose helper is gone (Docker Desktop's `desktop`), which would
+  make even public pulls fail.
 - `ecr-login-sso` is `~/.local/bin/docker-credential-ecr-login-sso`, which the script writes. It hands over to
-  `docker-credential-ecr-login` only when `AWS_SESSION_TOKEN` is set (inside `aws-sso exec`) and fails otherwise, because
-  ecr-login would fall back to the default credential chain and silently use a long-lived key in `~/.aws/credentials`.
-  simpleresearch's `scripts/onboarding.sh setup docker-ecr` writes the same file.
-- `AWS_ECR_DISABLE_CACHE=true` (`.zshrc` and mise's `[env]`) keeps the helper from caching tokens under `~/.ecr`.
+  `docker-credential-ecr-login` only when `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_SESSION_TOKEN` are all
+  set (inside `aws-sso exec`) and fails otherwise, because ecr-login would fall back to the default credential chain and
+  silently use a long-lived key in `~/.aws/credentials`.
+- The helper sets `AWS_ECR_DISABLE_CACHE=true` itself (also in `.zshrc` and mise's `[env]`), so tokens are not cached
+  under `~/.ecr`.
 - Run Docker through aws-sso for the registry's account, e.g. `aws-sso exec --profile <profile> -- docker pull <image>`.
 
 ### Daily scan for credentials left on this machine (macOS)
